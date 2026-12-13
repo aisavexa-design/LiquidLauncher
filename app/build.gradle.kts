@@ -2,6 +2,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    // Hilt aur KSP plugins add kiye gaye hain
     id("com.google.dagger.hilt.android")
     id("com.google.devtools.ksp")
 }
@@ -61,7 +62,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
 
-    // Hilt (Dependency Injection)
+    // Hilt (Dependency Injection) - CRASH FIX
     implementation("com.google.dagger:hilt-android:2.52")
     ksp("com.google.dagger:hilt-compiler:2.52")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
@@ -75,7 +76,7 @@ dependencies {
     // Haze (glass blur effect)
     implementation("dev.chrisbanes.haze:haze:1.5.3")
 
-    // Debug
+    // Debug tools
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
