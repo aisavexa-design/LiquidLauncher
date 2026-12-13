@@ -1,9 +1,7 @@
-name: Build APK
+name: Build Debug APK
 
 on:
   push:
-    branches: [ "main", "master" ]
-  pull_request:
     branches: [ "main", "master" ]
   workflow_dispatch:
 
@@ -12,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
@@ -20,24 +18,15 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-          cache: 'gradle'
 
-      # YE STEP JAR FILE GENERATE KAREGA
-      - name: Generate Gradle Wrapper
-        uses: gradle/actions/wrapper-validation@v3 
-        
-      # Ye command wrapper generate karti hai
-      - name: Setup Gradle Wrapper
-        run: gradle wrapper
-
-      - name: Grant execute permission for gradlew
+      - name: Make gradlew executable
         run: chmod +x gradlew
 
-      - name: Build Debug APK
-        run: ./gradlew assembleDebug --stacktrace
+      - name: Build APK
+        run: ./gradlew assembleDebug
 
-      - name: Upload Debug APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: LiquidLauncher-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: LiquidLauncher-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
