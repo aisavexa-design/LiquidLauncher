@@ -1,5 +1,6 @@
 package com.liquidlauncher
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -8,18 +9,30 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import com.liquidlauncher.data.repository.AppRepository
 import com.liquidlauncher.ui.screens.home.HomeScreen
-import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.components.SingletonComponent
 
-@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-    @Inject
-    lateinit var appRepository: AppRepository
+    @EntryPoint
+    @InstallIn(SingletonComponent::class)
+    interface MainActivityEntryPoint {
+        fun getAppRepository(): AppRepository
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        
+        // Hilt se repository nikalne ka safe tarika
+        val entryPoint = EntryPointAccessors.fromApplication(
+            applicationContext,
+            MainActivityEntryPoint::class.java
+        )
+        val appRepository = entryPoint.getAppRepository()
+
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
                 HomeScreen(repository = appRepository)
