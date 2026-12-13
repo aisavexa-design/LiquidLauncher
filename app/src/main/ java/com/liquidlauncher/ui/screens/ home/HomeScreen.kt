@@ -1,5 +1,7 @@
 package com.liquidlauncher.ui.screens.home
 
+import android.graphics.drawable.BitmapDrawable
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
@@ -12,23 +14,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
-import android.widget.ImageView
-import android.graphics.drawable.Drawable
 import com.liquidlauncher.data.model.AppInfo
 import com.liquidlauncher.data.repository.AppRepository
 import com.liquidlauncher.ui.animation.pressDepth
-import com.liquidlauncher.ui.components.GlassCard
-import dev.chrisbanes.haze.HazeState
 
 @Composable
 fun HomeScreen(repository: AppRepository) {
     var allApps by remember { mutableStateOf<List<AppInfo>>(emptyList()) }
-    val hazeState = remember { HazeState() }
 
     LaunchedEffect(Unit) {
         try {
@@ -80,7 +78,6 @@ fun HomeScreen(repository: AppRepository) {
             if (allApps.isNotEmpty()) {
                 Dock(
                     apps = allApps.takeLast(4),
-                    hazeState = hazeState,
                     onAppClick = { repository.launchApp(it.packageName) }
                 )
             }
@@ -107,15 +104,29 @@ private fun AppIcon(app: AppInfo, onClick: () -> Unit) {
                 )
             }
     ) {
-        // CRASH FIX: AndroidView use kiya hai AsyncImage ki jagah
-        AndroidView(
-            factory = { context ->
-                ImageView(context).apply {
-                    setImageDrawable(app.icon)
-                    scaleType = ImageView.ScaleType.FIT_CENTER
-                }
-            },
-            modifier = Modifier.size(56.dp)
+        // Safe Bitmap conversion (No Coil, No AndroidView)
+        val bitmap = remember(app.packageName) {
+            val drawable = app.icon
+            if (drawable is BitmapDrawable) {
+                drawable.bitmap.asImageBitmap()
+            } else {
+                val bmp = android.graphics.Bitmap.createBitmap(
+                    drawable.intrinsicWidth.coerceAtLeast(1),
+                    drawable.intrinsicHeight.coerceAtLeast(1),
+                    android.graphics.Bitmap.Config.ARGB_8888
+                )
+                val canvas = android.graphics.Canvas(bmp)
+                drawable.setBounds(0, 0, canvas.width, canvas.height)
+                drawable.draw(canvas)
+                bmp.asImageBitmap()
+            }
+        }
+
+        Image(
+            bitmap = bitmap,
+            contentDescription = app.label,
+            modifier = Modifier.size(56.dp),
+            contentScale = ContentScale.Fit
         )
         
         Spacer(Modifier.height(4.dp))
@@ -132,15 +143,15 @@ private fun AppIcon(app: AppInfo, onClick: () -> Unit) {
 @Composable
 private fun Dock(
     apps: List<AppInfo>,
-    hazeState: HazeState,
     onAppClick: (AppInfo) -> Unit
 ) {
-    GlassCard(
-        hazeState = hazeState,
+    // Dock background simple box
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp, vertical = 16.dp)
             .height(88.dp)
+            .background(Color.White.copy(alpha = 0.15f), androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
     ) {
         Row(
             modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp),
@@ -148,18 +159,32 @@ private fun Dock(
             verticalAlignment = Alignment.CenterVertically
         ) {
             apps.forEach { app ->
-                AndroidView(
-                    factory = { context ->
-                        ImageView(context).apply {
-                            setImageDrawable(app.icon)
-                            scaleType = ImageView.ScaleType.FIT_CENTER
-                        }
-                    },
+                val bitmap = remember(app.packageName) {
+                    val drawable = app.icon
+                    if (drawable is BitmapDrawable) {
+                        drawable.bitmap.asImageBitmap()
+                    } else {
+                        val bmp = android.graphics.Bitmap.createBitmap(
+                            drawable.intrinsicWidth.coerceAtLeast(1),
+                            drawable.intrinsicHeight.coerceAtLeast(1),
+                            android.graphics.Bitmap.Config.ARGB_8888
+                        )
+                        val canvas = android.graphics.Canvas(bmp)
+                        drawable.setBounds(0, 0, canvas.width, canvas.height)
+                        drawable.draw(canvas)
+                        bmp.asImageBitmap()
+                    }
+                }
+
+                Image(
+                    bitmap = bitmap,
+                    contentDescription = app.label,
                     modifier = Modifier
                         .size(52.dp)
                         .pointerInput(app.packageName) {
                             detectTapGestures { onAppClick(app) }
-                        }
+                        },
+                    contentScale = ContentScale.Fit
                 )
             }
         }
