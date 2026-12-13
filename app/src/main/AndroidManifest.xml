@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Permissions -->
+    <!-- Permissions for Launcher -->
     <uses-permission
         android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />
@@ -26,6 +26,8 @@
             android:stateNotNeeded="true"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|uiMode"
             android:theme="@style/Theme.LiquidLauncher">
+            
+            <!-- Ye intent-filter app ko Default Launcher banata hai -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.HOME" />
@@ -33,12 +35,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <!-- Crash Activity (Error dikhane ke liye) -->
-        <activity
-            android:name=".CrashActivity"
-            android:exported="false"
-            android:theme="@style/Theme.LiquidLauncher" />
 
     </application>
 </manifest>
