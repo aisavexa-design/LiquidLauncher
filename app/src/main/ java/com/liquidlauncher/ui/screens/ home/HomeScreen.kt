@@ -16,7 +16,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
+import androidx.compose.ui.viewinterop.AndroidView
+import android.widget.ImageView
+import android.graphics.drawable.Drawable
 import com.liquidlauncher.data.model.AppInfo
 import com.liquidlauncher.data.repository.AppRepository
 import com.liquidlauncher.ui.animation.pressDepth
@@ -105,11 +107,17 @@ private fun AppIcon(app: AppInfo, onClick: () -> Unit) {
                 )
             }
     ) {
-        AsyncImage(
-            model = app.icon,
-            contentDescription = app.label,
+        // CRASH FIX: AndroidView use kiya hai AsyncImage ki jagah
+        AndroidView(
+            factory = { context ->
+                ImageView(context).apply {
+                    setImageDrawable(app.icon)
+                    scaleType = ImageView.ScaleType.FIT_CENTER
+                }
+            },
             modifier = Modifier.size(56.dp)
         )
+        
         Spacer(Modifier.height(4.dp))
         Text(
             text = app.label,
@@ -140,9 +148,13 @@ private fun Dock(
             verticalAlignment = Alignment.CenterVertically
         ) {
             apps.forEach { app ->
-                AsyncImage(
-                    model = app.icon,
-                    contentDescription = app.label,
+                AndroidView(
+                    factory = { context ->
+                        ImageView(context).apply {
+                            setImageDrawable(app.icon)
+                            scaleType = ImageView.ScaleType.FIT_CENTER
+                        }
+                    },
                     modifier = Modifier
                         .size(52.dp)
                         .pointerInput(app.packageName) {
