@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -24,7 +23,6 @@ import com.liquidlauncher.ui.animation.pressDepth
 import com.liquidlauncher.ui.components.GlassCard
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
-import javax.inject.Inject
 
 @Composable
 fun HomeScreen(repository: AppRepository) {
