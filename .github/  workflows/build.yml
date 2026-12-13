@@ -22,6 +22,14 @@ jobs:
           java-version: '17'
           cache: 'gradle'
 
+      # YE STEP JAR FILE GENERATE KAREGA
+      - name: Generate Gradle Wrapper
+        uses: gradle/actions/wrapper-validation@v3 
+        
+      # Ye command wrapper generate karti hai
+      - name: Setup Gradle Wrapper
+        run: gradle wrapper
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
