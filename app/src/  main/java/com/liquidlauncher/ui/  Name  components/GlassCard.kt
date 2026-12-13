@@ -8,15 +8,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.haze
 
 @Composable
 fun GlassCard(
-    hazeState: HazeState,
+    hazeState: HazeState, // HazeState rakha hai taaki HomeScreen mein error na aaye
     modifier: Modifier = Modifier,
     cornerRadius: Int = 28,
     content: @Composable BoxScope.() -> Unit
@@ -24,28 +22,12 @@ fun GlassCard(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(cornerRadius.dp))
-            .haze(
-                state = hazeState,
-                backgroundColor = Color.White.copy(alpha = 0.10f),
-                blurRadius = 30.dp,
-                noiseFactor = 0.05f
-            )
-            .background(
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = 0.25f),
-                        Color.White.copy(alpha = 0.05f)
-                    )
-                )
-            )
+            // Simple transparent background
+            .background(Color.White.copy(alpha = 0.15f))
+            // Border for glass look
             .border(
                 width = 1.dp,
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = 0.6f),
-                        Color.White.copy(alpha = 0.1f)
-                    )
-                ),
+                color = Color.White.copy(alpha = 0.3f),
                 shape = RoundedCornerShape(cornerRadius.dp)
             ),
         content = content
