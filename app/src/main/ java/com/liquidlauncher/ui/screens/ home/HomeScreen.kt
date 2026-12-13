@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -23,15 +22,12 @@ import com.liquidlauncher.data.repository.AppRepository
 import com.liquidlauncher.ui.animation.pressDepth
 import com.liquidlauncher.ui.components.GlassCard
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
 
 @Composable
 fun HomeScreen(repository: AppRepository) {
-    val context = LocalContext.current
     var allApps by remember { mutableStateOf<List<AppInfo>>(emptyList()) }
     val hazeState = remember { HazeState() }
 
-    // Apps load karo safely
     LaunchedEffect(Unit) {
         try {
             allApps = repository.loadInstalledApps()
@@ -52,8 +48,6 @@ fun HomeScreen(repository: AppRepository) {
                     )
                 )
             )
-            // Safe Haze Source
-            .hazeSource(hazeState)
     ) {
         Column(
             modifier = Modifier
@@ -62,7 +56,6 @@ fun HomeScreen(repository: AppRepository) {
                 .navigationBarsPadding()
         ) {
             if (allApps.isEmpty()) {
-                // Loading state (taaki blank screen na dikhe)
                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     Text("Loading apps...", color = Color.White)
                 }
@@ -82,7 +75,6 @@ fun HomeScreen(repository: AppRepository) {
                 }
             }
 
-            // Safe Dock
             if (allApps.isNotEmpty()) {
                 Dock(
                     apps = allApps.takeLast(4),
@@ -113,7 +105,6 @@ private fun AppIcon(app: AppInfo, onClick: () -> Unit) {
                 )
             }
     ) {
-        // Safe AsyncImage load
         AsyncImage(
             model = app.icon,
             contentDescription = app.label,
