@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -26,11 +27,17 @@ import dev.chrisbanes.haze.hazeSource
 
 @Composable
 fun HomeScreen(repository: AppRepository) {
+    val context = LocalContext.current
     var allApps by remember { mutableStateOf<List<AppInfo>>(emptyList()) }
     val hazeState = remember { HazeState() }
 
+    // Apps load karo safely
     LaunchedEffect(Unit) {
-        allApps = repository.loadInstalledApps()
+        try {
+            allApps = repository.loadInstalledApps()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     Box(
@@ -45,6 +52,7 @@ fun HomeScreen(repository: AppRepository) {
                     )
                 )
             )
+            // Safe Haze Source
             .hazeSource(hazeState)
     ) {
         Column(
@@ -53,25 +61,35 @@ fun HomeScreen(repository: AppRepository) {
                 .statusBarsPadding()
                 .navigationBarsPadding()
         ) {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(4),
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp)
-            ) {
-                val gridApps = if (allApps.size > 4) allApps.dropLast(4) else allApps
-                items(gridApps) { app ->
-                    AppIcon(app) { repository.launchApp(app.packageName) }
+            if (allApps.isEmpty()) {
+                // Loading state (taaki blank screen na dikhe)
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    Text("Loading apps...", color = Color.White)
+                }
+            } else {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(4),
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(20.dp)
+                ) {
+                    val gridApps = if (allApps.size > 4) allApps.dropLast(4) else allApps
+                    items(gridApps, key = { it.packageName }) { app ->
+                        AppIcon(app) { repository.launchApp(app.packageName) }
+                    }
                 }
             }
 
-            Dock(
-                apps = allApps.takeLast(4),
-                hazeState = hazeState,
-                onAppClick = { repository.launchApp(it.packageName) }
-            )
+            // Safe Dock
+            if (allApps.isNotEmpty()) {
+                Dock(
+                    apps = allApps.takeLast(4),
+                    hazeState = hazeState,
+                    onAppClick = { repository.launchApp(it.packageName) }
+                )
+            }
         }
     }
 }
@@ -95,6 +113,7 @@ private fun AppIcon(app: AppInfo, onClick: () -> Unit) {
                 )
             }
     ) {
+        // Safe AsyncImage load
         AsyncImage(
             model = app.icon,
             contentDescription = app.label,
